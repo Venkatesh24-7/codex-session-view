@@ -1,0 +1,60 @@
+{
+  "thread_id": "fixture",
+  "repo_name": "codex-session-view",
+  "summary_status": "ready",
+  "turns_since_summary": 2,
+  "summary": {
+    "goal": "Ship Codex Session View 1.0 safely",
+    "summary": "Reader uses Codex App Server as source of truth. Local state stores metadata and structured summaries only. <script>alert('unsafe')</script>",
+    "current_focus": "Validate production reader behavior and release safety.",
+    "important_decisions": [
+      "Bind only to 127.0.0.1",
+      "Use an ephemeral summary thread or fork"
+    ],
+    "open_questions": [
+      "Choose internal release URL"
+    ],
+    "updated_at": "2026-08-17T12:00:00+05:30",
+    "model": "gpt-5.6-terra",
+    "effort": "medium",
+    "turn_count": 2
+  },
+  "messages": [
+    {
+      "id": "u-old",
+      "turn_id": "old",
+      "role": "user",
+      "text": "Explain existing architecture",
+      "timestamp": "2026-08-17T10:00:00+05:30"
+    },
+    {
+      "id": "a-old",
+      "turn_id": "old",
+      "role": "assistant",
+      "text": "## Architecture\n\n- App Server history\n- Local metadata\n\n> Explicit opt-in only.",
+      "timestamp": "2026-08-17T10:01:00+05:30",
+      "file_changes": []
+    },
+    {
+      "id": "u-new",
+      "turn_id": "new",
+      "role": "user",
+      "text": "Implement production reader with rich Markdown and per-turn code changes while preserving privacy",
+      "timestamp": "2026-08-17T12:10:00+05:30"
+    },
+    {
+      "id": "a-new",
+      "turn_id": "new",
+      "role": "assistant",
+      "text": "# Completed\n\n**Safe Markdown** now supports:\n\n- [x] task lists\n- tables\n- fenced code\n\n| Check | Result |\n| --- | --- |\n| Loopback | Pass |\n| Escaping | Pass |\n\n```python\ndef safe(value):\n    return value.replace('<', '&lt;')\n```\n\nRaw HTML stays text: <img src=x onerror=alert(1)>",
+      "timestamp": "2026-08-17T12:12:00+05:30",
+      "file_changes": [
+        {
+          "path": "app/codex_session_view/server.py",
+          "kind": "update",
+          "diff": "@@ -10,2 +10,2 @@\n-bind = '0.0.0.0'\n-error = raw_exception\n+bind = '127.0.0.1'\n+error = 'Summary update failed. Retry'"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "thread": {
+    "id": "thread_fixture",
+    "status": {"type": "idle"},
+    "turns": [
+      {
+        "id": "turn_normal",
+        "startedAt": "2026-01-01T10:00:00Z",
+        "completedAt": "2026-01-01T10:01:00Z",
+        "items": [
+          {
+            "id": "user_1",
+            "type": "userMessage",
+            "content": [{"type": "text", "text": "Update parser"}]
+          },
+          {
+            "id": "agent_1",
+            "type": "agentMessage",
+            "phase": "final_answer",
+            "text": "Parser updated."
+          },
+          {
+            "id": "change_1",
+            "type": "fileChange",
+            "status": "completed",
+            "changes": [
+              {
+                "path": "src/parser.py",
+                "kind": "update",
+                "diff": "@@ -1 +1 @@\n-old\n+new"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "turn_activation",
+        "items": [
+          {
+            "id": "user_activation",
+            "type": "userMessage",
+            "content": [{"type": "text", "text": "$codex-session-view"}]
+          },
+          {
+            "id": "agent_activation",
+            "type": "agentMessage",
+            "phase": "final_answer",
+            "text": "Preparing reader."
+          }
+        ]
+      }
+    ]
+  }
+}

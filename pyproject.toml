@@ -1,0 +1,17 @@
+[build-system]
+requires = []
+build-backend = "build_backend"
+backend-path = ["."]
+
+[project]
+name = "codex-session-view"
+version = "1.0.0"
+description = "Local, explicitly opt-in reader for Codex conversations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "CARS24 Developer Experience" }]
+dependencies = []
+
+[project.scripts]
+codex-session-view = "codex_session_view.cli:main"

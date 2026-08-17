@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Session View"
+  short_description: "Save this Codex thread to a readable local viewer"
+  default_prompt: "Save this Codex thread to Codex Session View. Prepare it for the local reader; do not run local summary scripts yourself."
