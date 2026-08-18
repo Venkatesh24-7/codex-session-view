@@ -15,7 +15,7 @@ def _read_version() -> str:
             continue
         if value:
             return value
-    return "1.0.0"
+    return "1.0.5"
 
 
 VERSION = _read_version()

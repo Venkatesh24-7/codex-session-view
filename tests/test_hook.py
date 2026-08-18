@@ -1,16 +1,32 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from codex_session_view.hook import process_event
+import codex_session_view.hook as hook_module
+from codex_session_view.hook import _spawn_worker, process_event
 from codex_session_view.metadata import load_state
 from test_metadata import test_paths
 
 
 class HookTests(unittest.TestCase):
+    def test_worker_spawn_inherits_installed_application_path(self) -> None:
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "codex_session_view.hook.subprocess.Popen"
+        ) as popen:
+            paths = test_paths(Path(folder))
+            with patch.dict(os.environ, {"PYTHONPATH": "/existing/path"}):
+                _spawn_worker(paths, "activate", "--thread-id", "thread-1")
+
+            arguments = popen.call_args.args[0]
+            environment = popen.call_args.kwargs["env"]
+            app_root = str(Path(hook_module.__file__).resolve().parents[1])
+            self.assertEqual(arguments[1:3], ["-m", "codex_session_view.worker"])
+            self.assertEqual(environment["PYTHONPATH"].split(os.pathsep), [app_root, "/existing/path"])
+
     def test_ordinary_untracked_prompt_is_noop(self) -> None:
         with tempfile.TemporaryDirectory() as folder, patch("codex_session_view.hook._spawn_worker") as spawn:
             paths = test_paths(Path(folder))

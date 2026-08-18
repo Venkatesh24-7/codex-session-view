@@ -6,6 +6,7 @@ from pathlib import Path
 
 from codex_session_view.app_server import (
     _activation_is_tail,
+    _summary_fork_params,
     choose_summary_model,
     extract_messages,
     parse_summary,
@@ -78,6 +79,34 @@ class AppServerTests(unittest.TestCase):
         }]
         self.assertEqual(extract_messages(turns), [])
 
+    def test_activation_acknowledgement_excludes_misaligned_app_server_turn(self) -> None:
+        turns = [{
+            "id": "previous-turn-id",
+            "items": [
+                user_item("what are you doing now"),
+                {
+                    "type": "agentMessage",
+                    "phase": "final_answer",
+                    "text": "I’ve handed this thread to Codex Session View. Its local reader is preparing a summary.",
+                },
+            ],
+        }]
+        self.assertEqual(extract_messages(turns, {"different-hook-turn-id"}), [])
+
+    def test_normal_product_discussion_is_not_mistaken_for_activation(self) -> None:
+        turns = [{
+            "id": "normal",
+            "items": [
+                user_item("What is this product?"),
+                {
+                    "type": "agentMessage",
+                    "phase": "final_answer",
+                    "text": "Codex Session View renders long responses and code changes clearly.",
+                },
+            ],
+        }]
+        self.assertEqual(len(extract_messages(turns)), 2)
+
     def test_multiple_user_items_form_one_turn_card(self) -> None:
         turns = [{
             "id": "turn-1",
@@ -101,6 +130,22 @@ class AppServerTests(unittest.TestCase):
             excluded_turn_ids={"activation"},
         )
         self.assertFalse(_activation_is_tail(conversation))
+
+    def test_ephemeral_fork_uses_paginated_response_without_losing_history(self) -> None:
+        conversation = Conversation(
+            thread={},
+            turns=[{"id": "before"}],
+            messages=[],
+            turn_count=1,
+            last_turn_id="before",
+            excluded_turn_ids=set(),
+        )
+        self.assertEqual(_summary_fork_params("thread-1", conversation), {
+            "threadId": "thread-1",
+            "ephemeral": True,
+            "excludeTurns": True,
+            "lastTurnId": "before",
+        })
 
     def test_model_selection_prefers_terra_medium(self) -> None:
         client = FakeClient([{"data": [

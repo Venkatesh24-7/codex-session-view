@@ -23,7 +23,7 @@ class InstallationTests(unittest.TestCase):
                 (source / directory).mkdir(parents=True)
                 (source / directory / "content.txt").write_text(directory, encoding="utf-8")
             shutil.copy2(REPO / "VERSION", source / "VERSION")
-            destination = root / "releases" / "1.0.0"
+            destination = root / "releases" / "1.0.5"
 
             _copy_release(source, destination)
             _copy_release(source, destination)

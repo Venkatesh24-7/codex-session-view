@@ -15,7 +15,7 @@ class BuildBackendTests(unittest.TestCase):
             wheel = Path(folder) / name
             with zipfile.ZipFile(wheel) as archive:
                 names = set(archive.namelist())
-                record = archive.read("codex_session_view-1.0.0.dist-info/RECORD").decode("utf-8")
+                record = archive.read("codex_session_view-1.0.5.dist-info/RECORD").decode("utf-8")
             self.assertIn("codex_session_view/cli.py", names)
             self.assertIn("codex_session_view/web/index.html", names)
             self.assertIn("codex_session_view/VERSION", names)
