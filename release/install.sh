@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version="${CODEX_SESSION_VIEW_VERSION:-1.0.0}"
+version="${CODEX_SESSION_VIEW_VERSION:-1.0.5}"
 base_url="${CODEX_SESSION_VIEW_BASE_URL:-https://github.com/Venkatesh24-7/codex-session-view/releases/download/v${version}}"
 artifact="codex-session-view-${version}.tar.gz"
 

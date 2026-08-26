@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,12 @@ def read_payload() -> dict[str, Any]:
 def _spawn_worker(paths: Paths, *arguments: str) -> None:
     paths.ensure_data_dirs()
     log = (paths.logs / "worker.log").open("ab", buffering=0)
+    environment = os.environ.copy()
+    app_root = str(Path(__file__).resolve().parents[1])
+    existing_pythonpath = environment.get("PYTHONPATH")
+    environment["PYTHONPATH"] = (
+        os.pathsep.join((app_root, existing_pythonpath)) if existing_pythonpath else app_root
+    )
     try:
         subprocess.Popen(
             [sys.executable, "-m", "codex_session_view.worker", *arguments],
@@ -30,6 +37,7 @@ def _spawn_worker(paths: Paths, *arguments: str) -> None:
             stderr=log,
             start_new_session=True,
             close_fds=True,
+            env=environment,
         )
     finally:
         log.close()

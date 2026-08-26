@@ -67,6 +67,20 @@ def _extract_file_changes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return changes
 
 
+ACTIVATION_ACKNOWLEDGEMENT_PREFIXES = (
+    "codex session view is preparing",
+    "i've handed this thread to codex session view",
+    "i’m using codex session view",
+    "i'm using codex session view",
+    "opening codex session view.",
+)
+
+
+def _is_activation_acknowledgement(text: str) -> bool:
+    normalized = " ".join(text.strip().lower().replace("’", "'").split())
+    return normalized.startswith(ACTIVATION_ACKNOWLEDGEMENT_PREFIXES)
+
+
 def extract_messages(
     turns: list[dict[str, Any]],
     exclude_turn_ids: set[str] | None = None,
@@ -83,6 +97,13 @@ def extract_messages(
         user_texts = [text for text in (_user_text(item) for item in user_items) if text]
         if any(is_tracking_prompt(text) for text in user_texts):
             continue
+        final_items = [item for item in agent_items if item.get("phase") in ("final_answer", "finalAnswer")]
+        chosen = final_items[-1:] or agent_items[-1:]
+        if any(
+            _is_activation_acknowledgement(str(item.get("text") or ""))
+            for item in chosen
+        ):
+            continue
         if user_texts:
             text = "\n\n".join(user_texts)
             item = user_items[0]
@@ -94,8 +115,6 @@ def extract_messages(
                 "timestamp": turn.get("startedAt") or turn.get("createdAt"),
                 "source": "app-server",
             })
-        final_items = [item for item in agent_items if item.get("phase") in ("final_answer", "finalAnswer")]
-        chosen = final_items[-1:] or agent_items[-1:]
         file_changes = _extract_file_changes(items)
         for item_index, item in enumerate(chosen):
             text = item.get("text")
@@ -423,6 +442,19 @@ def _activation_is_tail(conversation: Conversation) -> bool:
     return not excluded_positions or max(excluded_positions) >= len(ids) - 1
 
 
+def _summary_fork_params(thread_id: str, conversation: Conversation) -> dict[str, Any]:
+    params: dict[str, Any] = {
+        "threadId": thread_id,
+        "ephemeral": True,
+        # Current App Server requires response pagination for ephemeral forks. This omits turns
+        # only from the fork RPC response; forked thread history remains available to its model.
+        "excludeTurns": True,
+    }
+    if conversation.last_turn_id:
+        params["lastTurnId"] = conversation.last_turn_id
+    return params
+
+
 def _start_ephemeral_thread(
     client: AppServerClient,
     model: str | None,
@@ -460,11 +492,7 @@ def summarize_thread(
         model, effort = choose_summary_model(client)
 
         if _activation_is_tail(conversation):
-            fork_params: dict[str, Any] = {"threadId": thread_id, "ephemeral": True}
-            if conversation.thread.get("historyFallback") == "thread/turns/list":
-                fork_params["excludeTurns"] = True
-            if conversation.last_turn_id:
-                fork_params["lastTurnId"] = conversation.last_turn_id
+            fork_params = _summary_fork_params(thread_id, conversation)
             fork = client.request("thread/fork", fork_params, timeout=30)
             fork_thread = fork.get("thread") if isinstance(fork.get("thread"), dict) else {}
             summary_thread_id = str(fork_thread.get("id") or "")

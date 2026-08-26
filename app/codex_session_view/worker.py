@@ -101,15 +101,15 @@ def activate(paths: Paths, thread_id: str) -> int:
     state = load_state(paths, thread_id)
     if not is_tracked(state):
         return 2
+    ensure_server()
+    url = f"http://127.0.0.1:{configured_port()}/session/{thread_id}"
+    webbrowser.open_new_tab(url)
+    notify("tracking-opened", thread_id)
     try:
         update_summary(paths, thread_id)
     except Exception as exc:
         record_summary_error(paths, thread_id, exc)
         log_exception(logger, "initial-summary-failed", thread_id, exc)
-    ensure_server()
-    url = f"http://127.0.0.1:{configured_port()}/session/{thread_id}"
-    webbrowser.open_new_tab(url)
-    notify("tracking-opened", thread_id)
     return 0
 
 

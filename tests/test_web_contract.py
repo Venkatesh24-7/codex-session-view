@@ -24,6 +24,26 @@ class WebContractTests(unittest.TestCase):
         for value in ("renderMarkdown", "table-wrap", "task", "codeBlock", "Copy", "renderDiff", "Before", "After"):
             self.assertIn(value, self.source)
 
+    def test_saved_threads_use_searchable_sidebar(self) -> None:
+        for value in ('<aside id="sidebar"', 'id="savedSearch"', 'class="saved-list"', "sidebar-open"):
+            self.assertIn(value, self.source)
+        self.assertNotIn("<dialog", self.source)
+        self.assertNotIn("showModal", self.source)
+
+    def test_request_and_summary_layout_contract(self) -> None:
+        self.assertIn('class="request-label">Request', self.source)
+        self.assertIn("renderMarkdown(turn.user.text)", self.source)
+        self.assertIn("summary-action", self.source)
+        self.assertIn("align-self:start", self.source)
+
+    def test_conversation_is_primary_and_summary_is_progressive(self) -> None:
+        self.assertIn("Readable Codex thread", self.source)
+        self.assertIn("Rich responses and turn-level code changes", self.source)
+        self.assertIn("Summarizing this chat in the background", self.source)
+        self.assertIn("The readable conversation and code changes do not wait", self.source)
+        self.assertIn('<details class="summary"', self.source)
+        self.assertIn("summaryBusy||summaryFailed?'open':''", self.source)
+
 
 if __name__ == "__main__":
     unittest.main()

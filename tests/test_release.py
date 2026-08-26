@@ -27,7 +27,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(expected, hashlib.sha256(artifact.read_bytes()).hexdigest())
             with tarfile.open(artifact, "r:gz") as archive:
                 names = set(archive.getnames())
-            root = "codex-session-view-1.0.0"
+            root = "codex-session-view-1.0.5"
             for relative in ("VERSION", "app/codex_session_view/cli.py", "skill/SKILL.md", "web/index.html", "scripts/install-local.sh"):
                 self.assertIn(f"{root}/{relative}", names)
 

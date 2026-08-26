@@ -1,9 +1,10 @@
 # Codex Session View
 
-Codex Session View is a local, explicitly opt-in reader for Codex conversations worth keeping.
-Normal Codex threads do nothing. Typing `$codex-session-view` in one thread tracks only that
-thread, reads it from Codex App Server, generates a structured context summary on an ephemeral
-fork, and opens a loopback-only web reader.
+Codex Session View is a local, explicitly opt-in reader that makes long Codex responses and their
+turn-level code changes easier to read. Normal Codex threads do nothing. Typing
+`$codex-session-view` in one thread tracks only that thread and immediately opens a loopback-only
+rich reader backed by Codex App Server. An optional structured context summary is generated in the
+background on an ephemeral fork and never blocks the conversation from opening.
 
 ## Install
 
@@ -42,7 +43,7 @@ installer only after checks pass.
 ~/.local/bin/codex-session-view doctor
 ```
 
-Installer stages `~/.local/share/codex-session-view/releases/1.0.0`, atomically switches `current`,
+Installer stages `~/.local/share/codex-session-view/releases/1.0.5`, atomically switches `current`,
 backs up discovered older Skill copies outside Skill discovery, preserves unrelated hooks, migrates
 only explicitly tracked metadata, and restarts loopback reader. Existing summaries remain intact.
 
@@ -73,7 +74,7 @@ codex-session-view uninstall [--yes]
 ./scripts/build-release.sh
 ```
 
-Produces deterministic `release/out/codex-session-view-1.0.0.tar.gz` and `SHA256SUMS`. Office
+Produces deterministic `release/out/codex-session-view-1.0.5.tar.gz` and `SHA256SUMS`. Office
 bootstrap lives at `release/install.sh` and defaults to GitHub Release assets. Mirrors can set
 `CODEX_SESSION_VIEW_BASE_URL` to another HTTPS release directory.
 

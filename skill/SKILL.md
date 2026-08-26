@@ -13,11 +13,13 @@ When invoked as `$codex-session-view` inside a Codex thread:
 
 1. Let lifecycle hook identify and mark exact current Codex thread as tracked.
 2. Do not run shell scripts, write summary JSON, parse transcript files, or open browser yourself.
-3. Reply briefly that Codex Session View is preparing thread and will open when initial context summary is ready.
+3. Reply briefly: "Opening Codex Session View. The readable conversation appears first while an
+   optional thread summary is created in the background."
 
-After activation turn completes, trusted local hook launches reader worker. Worker reads conversation
-through `codex app-server`, generates structured summary on an ephemeral summary thread/fork, saves
-only local metadata, and opens reader.
+After activation turn completes, trusted local hook launches reader worker. Worker starts and opens
+the local reader immediately. The reader fetches conversation through `codex app-server`; initial
+structured summary generation continues in the background on an ephemeral summary thread/fork and
+saves only local metadata.
 
 ## Boundaries
 
@@ -25,6 +27,8 @@ only local metadata, and opens reader.
 - Activation turn must not appear in reader or influence summary.
 - Never open browser or store state for ordinary unselected chats.
 - Summary refresh is manual after initial activation.
+- Conversation, rich response rendering, and per-turn code changes are the primary product surface;
+  summary is optional supporting context and must never block the reader from opening.
 - Prefer `gpt-5.6-terra` with `medium` effort only when `model/list` reports availability.
 - Never modify original conversation for summary generation.
 - Never expose hidden reasoning or tool activity.
